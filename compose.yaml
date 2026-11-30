@@ -1,0 +1,31 @@
+
+services:
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:16
+    container_name: orderguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orderguard
+      POSTGRES_PASSWORD: orderguard
+      POSTGRES_DB: orderguard
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis 缓存
+  redis:
+    image: redis:7
+    container_name: orderguard-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6380:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

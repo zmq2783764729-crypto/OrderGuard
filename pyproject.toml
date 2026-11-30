@@ -1,13 +1,56 @@
 [project]
 name = "orderguard"
 version = "0.1.0"
-description = "Add your description here"
+description = "电商订单履约异常智能监控系统"
 readme = "README.md"
 authors = [
     { name = "zmq2783764729-crypto", email = "zmq2783764729@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    # Web 后端框架
+    "fastapi",
+    "uvicorn",
+
+    # 数据库与数据库迁移
+    "sqlalchemy[asyncio]",
+    "asyncpg",
+    "alembic",
+
+    # 数据校验与配置管理
+    "pydantic",
+    "pydantic-settings",
+
+    # 大语言模型与 Agent
+    "langchain",
+    "langgraph",
+    "langchain-deepseek",
+
+    # 异步任务与缓存
+    "celery",
+    "redis",
+
+    # HTTP 请求
+    "httpx",
+
+    # 结构化日志
+    "structlog",
+]
+
+# 开发与测试依赖
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+# uv 项目配置
+[tool.uv]
+package = false
+
+# pytest 测试配置
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
 
 [project.scripts]
 orderguard = "orderguard:main"
