@@ -4,7 +4,8 @@ from uuid import UUID
 from sqlalchemy import select
 
 from app.agent.context import AgentContext
-from app.agent.runner import run_investigation
+import json
+from app.services.investigation_service import InvestigationService
 from app.core.clock import FixedClock
 from app.db.models.case import AnomalyCase
 from app.db.seed import DEMO_NOW, DEMO_TENANT_ID
@@ -49,9 +50,23 @@ async def main() -> None:
 
         print("开始调查，请等待模型返回……")
 
-        plan = await run_investigation(context)
+        async with AsyncSessionFactory() as session:
+            service = InvestigationService(
+                session=session,
+                clock=context.clock,
+            )
+            saved_plan = await service.investigate(context)
 
-        print(plan.model_dump_json(indent=2))
+            print("计划ID：", saved_plan.id)
+            print("版本：", saved_plan.version)
+            print("校验通过：", saved_plan.is_valid)
+            print(
+                json.dumps(
+                    saved_plan.plan_json,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
 
     finally:
         await engine.dispose()

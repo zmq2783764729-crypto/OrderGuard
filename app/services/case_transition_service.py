@@ -44,6 +44,18 @@ class CaseTransitionService:
                 f"Case不存在：{case_id}"
             )
 
+        await self.transition_in_current_transaction(
+            case=case,
+            target=target,
+        )
+
+        await self.session.commit()
+        return case
+    async def transition_in_current_transaction(
+        self,
+        case: AnomalyCase,
+        target: CaseStatus,
+    ) -> AnomalyCase:
         ensure_transition_allowed(
             current=case.status,
             target=target,
@@ -56,5 +68,5 @@ class CaseTransitionService:
             case.resolved_at = self.clock.now()
             case.next_check_at = None
 
-        await self.session.commit()
+        await self.session.flush()
         return case

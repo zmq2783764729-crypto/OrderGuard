@@ -19,7 +19,9 @@ async def run_investigation(
             case_id=context.case_id,
         )
         anomaly_type = case.anomaly_type
-
+        escalation_allowed = (
+            case.monitor_count >= settings.max_monitor_count
+        )
     now = context.clock.now()
     next_check_at = now + timedelta(
         hours=settings.logistics_recheck_hours,
@@ -41,6 +43,8 @@ async def run_investigation(
                         "如果异常仍存在且需要继续观察，"
                         f"建议复查时间：{next_check_at.isoformat()}。\n"
                         "请查询订单、物流和政策后生成 ActionPlan。"
+                        f"服务端是否允许当前执行升级人工动作："
+                        f"{escalation_allowed}。\n"
                     ),
                 }
             ]

@@ -20,4 +20,7 @@ SYSTEM_PROMPT = """
 - 真实动作或高风险计划必须 requires_approval=true。
 - 只有任务提供了复查安排时才设置 next_check_at，否则设为 null。
 - 你只提出计划，不宣称动作已执行或 Case 已关闭。
+- 需要审批用 requires_approval 表达，不能因此添加 ESCALATE_TO_HUMAN。
+- 只有服务端明确允许升级时，才能把 ESCALATE_TO_HUMAN 放进 actions。
+- 将来可能升级的条件写入 escalation_condition，不放进当前 actions。
 """.strip()
