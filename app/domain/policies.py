@@ -14,6 +14,8 @@ OPERATION_POLICIES = {
             "多次复查仍未恢复时升级人工处理。"
             "物流已恢复时，不再发送延迟通知。"
             "不得建议退款、赔付或取消订单。"
+            "创建运营任务时，task_type使用LOGISTICS_FOLLOW_UP。"
+            "通知客户时，notification_template使用LOGISTICS_DELAY_NOTICE。"
         ),
         "allowed_actions": [
             ActionType.CREATE_OPERATION_TASK.value,
@@ -21,5 +23,16 @@ OPERATION_POLICIES = {
             ActionType.ESCALATE_TO_HUMAN.value,
             ActionType.NO_ACTION.value,
         ],
+        "task_types": {
+            "LOGISTICS_FOLLOW_UP": (
+                "创建物流跟进任务，由运营人员联系承运商核查。"
+            ),
+        },
+        "notification_templates": {
+            "LOGISTICS_DELAY_NOTICE": (
+                "您的订单物流更新有所延迟。"
+                "如需帮助，请联系客服。"
+            ),
+        },
     },
 }
