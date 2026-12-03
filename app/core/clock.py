@@ -1,8 +1,11 @@
 from datetime import datetime, timezone
 from typing import Protocol
 
+from typing import runtime_checkable
+
 #Protocol 是 Python 提供的一个类型系统工具，用于定义协议（Protocol）
 
+@runtime_checkable
 class Clock(Protocol):      #定义一个获取时间的接口规范
     def now(self) -> datetime:
         ...
