@@ -2,6 +2,8 @@ from app.conversation.context import ChatContext
 from app.conversation.schemas import ChatTarget, IntentResult
 from app.db.repositories.case_repository import CaseRepository
 from app.db.repositories.order_repository import OrderRepository
+from pydantic import ValidationError
+import uuid
 
 
 class TargetResolutionError(ValueError):
@@ -19,11 +21,13 @@ async def resolve_case_target(
     context: ChatContext,
     intent: IntentResult,
     message: str,
+    *,
+    current_target: ChatTarget | None = None,
 ) -> ChatTarget:
     if intent.order_no is None:
         raise TargetResolutionError("请提供订单号。")
 
-    # 当前没有会话记忆，明确选择的 Case ID 应出现在本轮原话中。
+    # 模型给出的候选必须来自原话；继承对象单独接受服务端核验。
     if (
         intent.case_id is not None
         and str(intent.case_id) not in message.lower()
@@ -46,10 +50,19 @@ async def resolve_case_target(
 
         repository = CaseRepository(session)
 
-        if intent.case_id is not None:
+        selected_case_id = intent.case_id
+        if (
+            selected_case_id is None
+            and intent.use_current_target
+            and current_target is not None
+            and current_target.order_id == order.id
+        ):
+            selected_case_id = current_target.case_id
+
+        if selected_case_id is not None:
             case = await repository.get_by_id(
                 tenant_id=context.tenant_id,
-                case_id=intent.case_id,
+                case_id=selected_case_id,
             )
 
             if case is None or case.order_id != order.id:
@@ -75,14 +88,35 @@ async def resolve_case_target(
 
             if len(cases) > 1:
                 raise TargetResolutionError(
-                    "该订单存在多个 Case。"
-                    "请提供订单号和具体 Case ID 后再查询。"
+                    "该订单存在多个 Case，请提供具体 Case ID："
+                    + "；".join(
+                        f"{item.id}（{getattr(item, 'anomaly_type', '')}，"
+                        f"{getattr(item, 'status', '')}）" for item in cases
+                    )
                 )
 
             case = cases[0]
 
         return ChatTarget(
             order_no=order.order_no,
-            order_id=order.id,
-            case_id=case.id,
+            order_id=uuid.UUID(str(order.id)),
+            case_id=uuid.UUID(str(case.id)),
         )
+
+
+async def resolve_current_order(context: ChatContext, state: dict) -> ChatTarget:
+    try:
+        target = ChatTarget.model_validate({
+            "order_id": state.get("active_order_id"),
+            "order_no": state.get("active_order_no"),
+            "case_id": state.get("active_case_id"),
+        })
+    except ValidationError as exc:
+        raise TargetResolutionError("当前会话没有确定的订单，请提供订单号。") from exc
+    async with context.session_factory() as session:
+        order = await OrderRepository(session).get_by_order_no(
+            tenant_id=context.tenant_id, order_no=target.order_no,
+        )
+        if order is None or order.id != target.order_id:
+            raise TargetResolutionError("当前订单已无法核验，请重新提供订单号。", reply_type="error")
+        return target

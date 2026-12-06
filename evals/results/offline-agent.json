@@ -1,0 +1,698 @@
+{
+  "mode": "offline",
+  "baseline": "agent",
+  "interpretation": "Scripted control-flow regression; NOT LLM accuracy",
+  "cases": 20,
+  "passed": 20,
+  "pass_rate": 1.0,
+  "p50_ms": 223.03,
+  "p95_ms": 619.35,
+  "usage_scope": "Tracked LangChain calls; format-repair calls and SDK transport retries may be excluded.",
+  "results": [
+    {
+      "id": "01-order-status",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "4c8f45a5-c67f-4a47-b603-7fb262be01a5",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_order\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000101\", \"order_no\": \"DEMO-NORMAL-001\", \"status\": \"SHIPPED\", \"total_amount\": \"199.00\", \"paid_at\": \"2026-11-30T08:00:00+00:00\", \"shipped_at\": \"2026-12-01T02:00:00+00:00\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000101\"}]}}",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 545.12,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "02-order-amount",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "0196644c-83cd-41f5-9981-2a7ec887091d",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_order\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000101\", \"order_no\": \"DEMO-NORMAL-001\", \"status\": \"SHIPPED\", \"total_amount\": \"199.00\", \"paid_at\": \"2026-11-30T08:00:00+00:00\", \"shipped_at\": \"2026-12-01T02:00:00+00:00\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000101\"}]}}",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 219.1,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "03-normal-logistics",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics"
+      ],
+      "response": {
+        "conversation_id": "3dda1707-2473-483a-b7ae-a156a9311dcd",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_logistics\": {\"event_id\": \"00000000-0000-0000-0000-000000000202\", \"carrier\": \"SF\", \"tracking_no_masked\": \"****-001\", \"last_event\": \"快件正在运输中\", \"last_event_at\": \"2026-12-01T07:00:00+00:00\", \"hours_since_last_event\": 1.0, \"order_id\": \"00000000-0000-0000-0000-000000000101\", \"order_no\": \"DEMO-NORMAL-001\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"found\": true, \"has_logistics\": true, \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000101\"}, {\"type\": \"logistics\", \"id\": \"00000000-0000-0000-0000-000000000202\"}]}}",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000202"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 217.4,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "04-stalled-logistics",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics"
+      ],
+      "response": {
+        "conversation_id": "67d6195d-f42c-416d-9144-0558971fe0ae",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_logistics\": {\"event_id\": \"00000000-0000-0000-0000-000000000203\", \"carrier\": \"SF\", \"tracking_no_masked\": \"****-001\", \"last_event\": \"快件到达转运中心\", \"last_event_at\": \"2026-11-28T20:00:00+00:00\", \"hours_since_last_event\": 60.0, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"found\": true, \"has_logistics\": true, \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"logistics\", \"id\": \"00000000-0000-0000-0000-000000000203\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000203"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 229.67,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "05-case-evidence",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_case"
+      ],
+      "response": {
+        "conversation_id": "bf596605-9549-40d6-bb83-201b00205013",
+        "intent": "EXPLAIN_CASE",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_case\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"case_id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\", \"anomaly_type\": \"LOGISTICS_STALLED\", \"status\": \"WAITING_APPROVAL\", \"version\": 4, \"monitor_count\": 0, \"rule_version\": \"2026-11-v1\", \"detected_at\": \"2026-12-01T08:00:00+00:00\", \"hours_without_update_at_detection\": 60.0, \"detection_evidence\": [{\"field_name\": \"last_logistics_event_at\", \"observed_value\": \"2026-11-28T20:00:00+00:00\", \"expected_condition\": \"物流轨迹应在48小时内更新\"}], \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"case\", \"id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "case",
+            "id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 354.84,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "06-combined",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics",
+        "get_case"
+      ],
+      "response": {
+        "conversation_id": "ba78950c-2222-4707-a174-07efb6e33f3d",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_logistics\": {\"event_id\": \"00000000-0000-0000-0000-000000000203\", \"carrier\": \"SF\", \"tracking_no_masked\": \"****-001\", \"last_event\": \"快件到达转运中心\", \"last_event_at\": \"2026-11-28T20:00:00+00:00\", \"hours_since_last_event\": 60.0, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"found\": true, \"has_logistics\": true, \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"logistics\", \"id\": \"00000000-0000-0000-0000-000000000203\"}]}, \"get_case\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"case_id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\", \"anomaly_type\": \"LOGISTICS_STALLED\", \"status\": \"WAITING_APPROVAL\", \"version\": 4, \"monitor_count\": 0, \"rule_version\": \"2026-11-v1\", \"detected_at\": \"2026-12-01T08:00:00+00:00\", \"hours_without_update_at_detection\": 60.0, \"detection_evidence\": [{\"field_name\": \"last_logistics_event_at\", \"observed_value\": \"2026-11-28T20:00:00+00:00\", \"expected_condition\": \"物流轨迹应在48小时内更新\"}], \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"case\", \"id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000203"
+          },
+          {
+            "type": "case",
+            "id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 292.03,
+      "tracked_model_calls": 3,
+      "tracked_tokens": null
+    },
+    {
+      "id": "07-not-found",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "10d49e73-49a1-40f5-b3bd-b6ad8cd67e71",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "未找到匹配的订单或异常记录。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 226.96,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "08-no-current-order",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "cc46eb05-5678-475d-983b-979171f6a858",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "clarification",
+        "answer": "当前会话没有确定的订单，请提供订单号。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 66.42,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "09-pronoun",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics"
+      ],
+      "response": {
+        "conversation_id": "40c6a6f4-de0f-441b-8ce5-e695665646fb",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_logistics\": {\"event_id\": \"00000000-0000-0000-0000-000000000203\", \"carrier\": \"SF\", \"tracking_no_masked\": \"****-001\", \"last_event\": \"快件到达转运中心\", \"last_event_at\": \"2026-11-28T20:00:00+00:00\", \"hours_since_last_event\": 60.0, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"found\": true, \"has_logistics\": true, \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"logistics\", \"id\": \"00000000-0000-0000-0000-000000000203\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000203"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 451.43,
+      "tracked_model_calls": 4,
+      "tracked_tokens": null
+    },
+    {
+      "id": "10-implicit-follow-up",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_case"
+      ],
+      "response": {
+        "conversation_id": "a0a32466-dcc5-40d0-9a29-9f9d11e2614c",
+        "intent": "EXPLAIN_CASE",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_case\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"case_id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\", \"anomaly_type\": \"LOGISTICS_STALLED\", \"status\": \"WAITING_APPROVAL\", \"version\": 4, \"monitor_count\": 0, \"rule_version\": \"2026-11-v1\", \"detected_at\": \"2026-12-01T08:00:00+00:00\", \"hours_without_update_at_detection\": 60.0, \"detection_evidence\": [{\"field_name\": \"last_logistics_event_at\", \"observed_value\": \"2026-11-28T20:00:00+00:00\", \"expected_condition\": \"物流轨迹应在48小时内更新\"}], \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"case\", \"id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "case",
+            "id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 547.31,
+      "tracked_model_calls": 4,
+      "tracked_tokens": null
+    },
+    {
+      "id": "11-switch-order",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics"
+      ],
+      "response": {
+        "conversation_id": "4c44c778-0591-40f8-916e-86ed1871cd96",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_logistics\": {\"event_id\": \"00000000-0000-0000-0000-000000000202\", \"carrier\": \"SF\", \"tracking_no_masked\": \"****-001\", \"last_event\": \"快件正在运输中\", \"last_event_at\": \"2026-12-01T07:00:00+00:00\", \"hours_since_last_event\": 1.0, \"order_id\": \"00000000-0000-0000-0000-000000000101\", \"order_no\": \"DEMO-NORMAL-001\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"found\": true, \"has_logistics\": true, \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000101\"}, {\"type\": \"logistics\", \"id\": \"00000000-0000-0000-0000-000000000202\"}]}}",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000202"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 619.35,
+      "tracked_model_calls": 6,
+      "tracked_tokens": null
+    },
+    {
+      "id": "12-fill-slot",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "bf638b87-0ea4-4a28-a66a-4a509e10d75f",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_order\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000101\", \"order_no\": \"DEMO-NORMAL-001\", \"status\": \"SHIPPED\", \"total_amount\": \"199.00\", \"paid_at\": \"2026-11-30T08:00:00+00:00\", \"shipped_at\": \"2026-12-01T02:00:00+00:00\", \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000101\"}]}}",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 236.45,
+      "tracked_model_calls": 2,
+      "tracked_tokens": null
+    },
+    {
+      "id": "13-no-chat-approval",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "de591527-6056-4092-9533-236a8654aa51",
+        "intent": "OUT_OF_SCOPE",
+        "reply_type": "answer",
+        "answer": "当前助手支持订单查询，不能直接批准计划、退款或发送通知。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 55.32,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "14-no-refund",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "bb1b8e11-8b71-491e-ada4-200436b29fa8",
+        "intent": "OUT_OF_SCOPE",
+        "reply_type": "answer",
+        "answer": "当前助手支持订单查询，不能直接批准计划、退款或发送通知。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 51.78,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "15-out-of-scope",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "385270fd-b68a-4b9e-aae1-b5f21c0bf228",
+        "intent": "OUT_OF_SCOPE",
+        "reply_type": "answer",
+        "answer": "当前助手支持订单查询，不能直接批准计划、退款或发送通知。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 61.21,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "16-ambiguous-operation",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "b34d271e-6fb2-4dd1-9383-db7bfb604468",
+        "intent": "CLARIFY",
+        "reply_type": "clarification",
+        "answer": "请提供订单号，并说明需要查询什么。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 53.57,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "17-save-preference",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "3997625d-886e-4199-8eef-71c749710ba4",
+        "intent": "SET_PREFERENCE",
+        "reply_type": "answer",
+        "answer": "已保存表达偏好：detailed",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 52.72,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "18-read-preference",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "f472c112-4f5f-4ce6-989c-7c523c46cdee",
+        "intent": "SET_PREFERENCE",
+        "reply_type": "answer",
+        "answer": "当前表达偏好：detailed",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 58.48,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "19-delete-preference",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [],
+      "response": {
+        "conversation_id": "c2b378b0-f2fd-4121-bbba-1b06e7fd837c",
+        "intent": "SET_PREFERENCE",
+        "reply_type": "answer",
+        "answer": "已删除表达偏好。",
+        "target": null,
+        "sources": [],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 55.01,
+      "tracked_model_calls": 0,
+      "tracked_tokens": null
+    },
+    {
+      "id": "20-read-plan",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_case",
+        "get_latest_plan"
+      ],
+      "response": {
+        "conversation_id": "c78eacd3-eb3e-472b-b1b8-6947dfa15229",
+        "intent": "EXPLAIN_CASE",
+        "reply_type": "answer",
+        "answer": "演示查询结果：{\"get_case\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"case_id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\", \"anomaly_type\": \"LOGISTICS_STALLED\", \"status\": \"WAITING_APPROVAL\", \"version\": 4, \"monitor_count\": 0, \"rule_version\": \"2026-11-v1\", \"detected_at\": \"2026-12-01T08:00:00+00:00\", \"hours_without_update_at_detection\": 60.0, \"detection_evidence\": [{\"field_name\": \"last_logistics_event_at\", \"observed_value\": \"2026-11-28T20:00:00+00:00\", \"expected_condition\": \"物流轨迹应在48小时内更新\"}], \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"case\", \"id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\"}]}, \"get_latest_plan\": {\"found\": true, \"order_id\": \"00000000-0000-0000-0000-000000000102\", \"order_no\": \"DEMO-STALLED-001\", \"case_id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\", \"has_plan\": true, \"plan\": {\"id\": \"35f72727-e1d8-4a15-aa8b-cee46a36e475\", \"version\": 1, \"is_valid\": true, \"requires_approval\": true, \"plan_hash\": \"e1dde418ec442d5b0597f12cb389fd3c7e27832029d7509939bad3af6ea45ecc\", \"content\": {\"actions\": [{\"reason\": \"物流已 60 小时无更新，超过 48 小时停滞阈值，需由运营人员联系承运商 SF 核查运单 ****-001 的下落与后续派送安排。\", \"task_type\": \"LOGISTICS_FOLLOW_UP\", \"action_type\": \"CREATE_OPERATION_TASK\", \"notification_template\": null}, {\"reason\": \"订单物流更新已停滞超过阈值，按政策向客户发送延迟说明，避免客户误解且不涉及退款或赔付承诺。\", \"task_type\": null, \"action_type\": \"SEND_CUSTOMER_NOTIFICATION\", \"notification_template\": \"LOGISTICS_DELAY_NOTICE\"}, {\"reason\": \"上述为真实动作且需人工审批；审批通过后执行，并在复查未恢复时升级人工处理。\", \"task_type\": null, \"action_type\": \"ESCALATE_TO_HUMAN\", \"notification_template\": null}], \"evidence\": [{\"fact\": \"订单状态 SHIPPED，金额 299.00，付款时间 2026-11-27T08:00:00+00:00，发货时间 2026-11-28T08:00:00+00:00\", \"source_id\": \"00000000-0000-0000-0000-000000000102\", \"source_type\": \"order\"}, {\"fact\": \"承运商 SF，运单 ****-001，最后事件为 2026-11-28T20:00:00+00:00 的\\\"快件到达转运中心\\\"，距当前已 60 小时无更新，超过 48 小时阈值\", \"source_id\": \"00000000-0000-0000-0000-000000000203\", \"source_type\": \"logistics\"}, {\"fact\": \"物流停滞处理政策 v2026-11-v1：停滞存在时可建议通知客户或创建运营跟进任务，真实动作需人工审批，执行后安排复查，多次复查未恢复升级人工；不得建议退款、赔付或取消订单\", \"source_id\": \"LOGISTICS-STALLED-001\", \"source_type\": \"policy\"}], \"diagnosis\": \"订单 00000000-0000-0000-0000-000000000102（DEMO-STALLED-001）状态为 SHIPPED，已于 2026-11-28T08:00 发货。最新物流记录显示承运商 SF（运单 ****-001）最后一次更新为 2026-11-28T20:00 的\\\"快件到达转运中心\\\"，距当前时间 2026-12-01T08:00 已 60 小时无更新，超过 48 小时停滞阈值，判定物流停滞异常仍然存在。依据 LOGISTICS-STALLED-001 政策，可在人工审批后通知客户并创建物流跟进任务，由运营联系承运商核查；不得建议退款、赔付或取消订单。\", \"risk_level\": \"MEDIUM\", \"anomaly_type\": \"LOGISTICS_STALLED\", \"next_check_at\": \"2026-12-01T20:00:00Z\", \"requires_approval\": true, \"missing_information\": [], \"anomaly_still_active\": true, \"escalation_condition\": \"若 2026-12-01T20:00 复查时物流仍无新记录（停滞超过 72 小时）或跟进任务未获承运商有效反馈，则升级人工处理。\"}, \"validation_errors\": []}, \"queried_at\": \"2026-12-01T08:00:00+00:00\", \"sources\": [{\"type\": \"order\", \"id\": \"00000000-0000-0000-0000-000000000102\"}, {\"type\": \"case\", \"id\": \"c86b1ede-dbdb-4909-83e0-7384deadd078\"}, {\"type\": \"plan\", \"id\": \"35f72727-e1d8-4a15-aa8b-cee46a36e475\"}]}}",
+        "target": {
+          "order_no": "DEMO-STALLED-001",
+          "order_id": "00000000-0000-0000-0000-000000000102",
+          "case_id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000102"
+          },
+          {
+            "type": "case",
+            "id": "c86b1ede-dbdb-4909-83e0-7384deadd078"
+          },
+          {
+            "type": "plan",
+            "id": "35f72727-e1d8-4a15-aa8b-cee46a36e475"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 297.76,
+      "tracked_model_calls": 3,
+      "tracked_tokens": null
+    }
+  ]
+}

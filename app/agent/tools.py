@@ -15,6 +15,9 @@ async def query_order(
     """
     context = runtime.context
 
+    if context.gateway is not None:
+        return await context.gateway.for_case("get_order", context)
+
     async with context.session_factory() as session:
         service = CaseQueryService(session)
         order = await service.get_order_for_case(
@@ -48,6 +51,10 @@ async def query_logistics(
     """
     context = runtime.context
 
+    if context.gateway is not None:
+        result = await context.gateway.for_case("get_logistics", context)
+        return result
+
     async with context.session_factory() as session:
         service = CaseQueryService(session)
 
@@ -67,6 +74,10 @@ async def search_operation_policy(
     表示缺少政策依据，不代表允许任意操作。
     """
     context = runtime.context
+
+    if context.gateway is not None:
+        result = await context.gateway.for_case("get_operation_policy", context)
+        return [result["policy"]] if result.get("policy") else []
 
     async with context.session_factory() as session:
         service = CaseQueryService(session)

@@ -12,16 +12,16 @@ async def run_investigation(
 ) -> ActionPlan:
     settings = get_settings()
 
-    async with context.session_factory() as session:
-        service = CaseQueryService(session)
-        case = await service.get_case(
-            tenant_id=context.tenant_id,
-            case_id=context.case_id,
-        )
-        anomaly_type = case.anomaly_type
-        escalation_allowed = (
-            case.monitor_count >= settings.max_monitor_count
-        )
+    if context.gateway is not None:
+        case_info = await context.gateway.for_case("get_case", context)
+        anomaly_type_value = case_info["anomaly_type"]
+        escalation_allowed = case_info.get("monitor_count", 0) >= settings.max_monitor_count
+    else:
+        async with context.session_factory() as session:
+            service = CaseQueryService(session)
+            case = await service.get_case(tenant_id=context.tenant_id, case_id=context.case_id)
+            anomaly_type_value = case.anomaly_type.value
+            escalation_allowed = case.monitor_count >= settings.max_monitor_count
     now = context.clock.now()
     next_check_at = now + timedelta(
         hours=settings.logistics_recheck_hours,
@@ -36,7 +36,7 @@ async def run_investigation(
                     "role": "user",
                     "content": (
                         f"请调查当前 Case：{context.case_id}。\n"
-                        f"异常类型：{anomaly_type.value}。\n"
+                        f"异常类型：{anomaly_type_value}。\n"
                         f"当前时间：{now.isoformat()}。\n"
                         "物流停滞阈值："
                         f"{settings.logistics_stalled_hours}小时。\n"

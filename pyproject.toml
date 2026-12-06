@@ -11,30 +11,27 @@ dependencies = [
     # Web 后端框架
     "fastapi",
     "uvicorn",
-
     # 数据库与数据库迁移
     "sqlalchemy[asyncio]",
     "asyncpg",
     "alembic",
-
     # 数据校验与配置管理
     "pydantic",
     "pydantic-settings",
-
     # 大语言模型与 Agent
-    "langchain",
+    "langchain[mcp]==1.5.2",
     "langgraph",
     "langchain-deepseek",
-
     # 异步任务与缓存
     "celery",
     "redis",
-
     # HTTP 请求
     "httpx",
-
     # 结构化日志
     "structlog",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "psycopg[binary,pool]>=3.3.9",
+    "winloop>=0.8.4 ; sys_platform == 'win32'",
 ]
 
 # 开发与测试依赖

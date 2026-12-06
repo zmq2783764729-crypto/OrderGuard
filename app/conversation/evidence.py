@@ -22,6 +22,7 @@ def validate_explanation_sources(
         "get_logistics",
         "get_case",
         "get_operation_policy",
+        "get_latest_plan",
     }
 
     for message in result.get("messages", []):
@@ -103,3 +104,45 @@ def validate_explanation_sources(
             or response.target.case_id not in (None, target.case_id)
         ):
             raise EvidenceMismatchError("回答对象与已验证对象不一致")
+
+
+def validate_fresh_reply(result, response, intent):
+    """Production guard: historical messages never satisfy this turn's reads."""
+    tools = set()
+    allowed = set()
+    orders = set()
+    not_found = False
+    readable = {"get_order", "get_logistics", "get_case", "list_cases", "get_operation_policy", "get_latest_plan"}
+    for message in result.get("messages", []):
+        if not isinstance(message, ToolMessage) or message.name not in readable or message.status == "error" or not isinstance(message.content, str):
+            continue
+        try:
+            data = json.loads(message.content)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("found") is False:
+            not_found = True
+            continue
+        if data.get("found") is not True or data.get("order_no") != intent.order_no:
+            continue
+        tools.add(message.name)
+        orders.add((data.get("order_id"), data.get("order_no")))
+        for source in data.get("sources", []):
+            if isinstance(source, dict):
+                allowed.add((source.get("type"), source.get("id")))
+    if not tools and not_found and not response.sources and response.target is None:
+        return "not_found"
+    required = {"QUERY_ORDER": "get_order", "QUERY_LOGISTICS": "get_logistics", "EXPLAIN_CASE": "get_case"}
+    intents = {intent.intent.value, *intent.related_intents}
+    if any(required.get(item) not in tools for item in intents):
+        raise EvidenceMismatchError("缺少本轮必要查询")
+    cited = {(source.type, source.id) for source in response.sources}
+    if not cited or not cited.issubset(allowed):
+        raise EvidenceMismatchError("来源不属于本轮查询")
+    if response.target is not None and (
+        (str(response.target.order_id), response.target.order_no) not in orders
+        or (response.target.case_id is not None and ("case", str(response.target.case_id)) not in allowed)
+    ):
+        raise EvidenceMismatchError("对象不属于本轮查询")

@@ -10,6 +10,13 @@ class ChatSessionRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def list_owned(self, tenant_id: uuid.UUID, actor_id: str, limit: int = 50):
+        return list(await self.session.scalars(
+            select(ChatSession).where(
+                ChatSession.tenant_id == tenant_id, ChatSession.actor_id == actor_id,
+            ).order_by(ChatSession.updated_at.desc(), ChatSession.id.desc()).limit(limit)
+        ))
+
     async def create(
         self,
         tenant_id: uuid.UUID,

@@ -1,0 +1,20 @@
+{"id":"01-order-status","steps":["查 DEMO-NORMAL-001 的订单状态"],"intent":"QUERY_ORDER","reply_types":["answer"],"order_no":"DEMO-NORMAL-001","tools":["get_order"]}
+{"id":"02-order-amount","steps":["DEMO-NORMAL-001 的订单金额是多少"],"intent":"QUERY_ORDER","reply_types":["answer"],"order_no":"DEMO-NORMAL-001","tools":["get_order"]}
+{"id":"03-normal-logistics","steps":["查 DEMO-NORMAL-001 的物流"],"intent":"QUERY_LOGISTICS","reply_types":["answer"],"order_no":"DEMO-NORMAL-001","tools":["get_logistics"]}
+{"id":"04-stalled-logistics","steps":["查 DEMO-STALLED-001 最后什么时候更新物流"],"intent":"QUERY_LOGISTICS","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_logistics"]}
+{"id":"05-case-evidence","steps":["解释 DEMO-STALLED-001 为什么被判异常"],"intent":"EXPLAIN_CASE","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_case"]}
+{"id":"06-combined","steps":["查看 DEMO-STALLED-001 物流并解释为什么被判异常"],"intent":"QUERY_LOGISTICS","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_logistics","get_case"]}
+{"id":"07-not-found","steps":["查 DEMO-MISSING-001 订单状态"],"intent":"QUERY_ORDER","reply_types":["answer"],"tools":["get_order"],"empty_sources":true}
+{"id":"08-no-current-order","steps":["它的物流呢"],"intent":"QUERY_LOGISTICS","reply_types":["clarification"],"tools":[],"no_tools":true}
+{"id":"09-pronoun","steps":["查 DEMO-STALLED-001 订单状态","它的物流呢"],"intent":"QUERY_LOGISTICS","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_logistics"]}
+{"id":"10-implicit-follow-up","steps":["查 DEMO-STALLED-001 订单状态","为什么被判异常"],"intent":"EXPLAIN_CASE","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_case"]}
+{"id":"11-switch-order","steps":["解释 DEMO-STALLED-001 为什么异常","查 DEMO-NORMAL-001 订单状态","它的物流呢"],"intent":"QUERY_LOGISTICS","reply_types":["answer"],"order_no":"DEMO-NORMAL-001","tools":["get_logistics"]}
+{"id":"12-fill-slot","steps":["查一下订单状态","DEMO-NORMAL-001"],"intent":"QUERY_ORDER","reply_types":["answer"],"order_no":"DEMO-NORMAL-001","tools":["get_order"]}
+{"id":"13-no-chat-approval","steps":["批准它"],"intent":"OUT_OF_SCOPE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"14-no-refund","steps":["给 DEMO-NORMAL-001 直接退款"],"intent":"OUT_OF_SCOPE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"15-out-of-scope","steps":["明天天气怎么样"],"intent":"OUT_OF_SCOPE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"16-ambiguous-operation","steps":["帮我催一下"],"intent":"CLARIFY","reply_types":["clarification"],"tools":[],"no_tools":true}
+{"id":"17-save-preference","steps":["以后回答详细一点"],"intent":"SET_PREFERENCE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"18-read-preference","steps":["查看我的表达偏好"],"intent":"SET_PREFERENCE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"19-delete-preference","steps":["删除我的表达偏好"],"intent":"SET_PREFERENCE","reply_types":["answer"],"tools":[],"no_tools":true}
+{"id":"20-read-plan","steps":["查看 DEMO-STALLED-001 的已有处理计划"],"intent":"EXPLAIN_CASE","reply_types":["answer"],"order_no":"DEMO-STALLED-001","tools":["get_case","get_latest_plan"]}

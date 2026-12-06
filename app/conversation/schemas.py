@@ -51,6 +51,7 @@ class IntentResult(BaseModel):
         "concise",
         "detailed",
     ] | None = None
+    preference_operation: Literal["set", "get", "delete"] = "set"
 
 
 class ChatMessageRequest(BaseModel):
@@ -87,3 +88,4 @@ class ChatReplyResponse(BaseModel):
     target: ChatTarget | None = None
     sources: list[ChatSource] = Field(default_factory=list)
     requires_confirmation: bool = False
+    confirmation_token: str | None = None

@@ -226,6 +226,8 @@ async def test_case_tool_returns_bounded_historical_evidence(case_dependencies):
         "field_name": "f" * 200, "observed_value": "o" * 600,
         "expected_condition": "e" * 600, "customer_note": "PRIVATE CUSTOMER",
     } for _ in range(25)]
+    case.version = 1
+    case.monitor_count = 0
     result = await tools.get_case.coroutine(
         order_no="TEST-ORDER", case_id=case.id, runtime=runtime,
     )
@@ -256,6 +258,8 @@ async def test_case_tool_returns_bounded_historical_evidence(case_dependencies):
 async def test_case_tool_returns_historical_duration_not_current_clock_age(case_dependencies):
     runtime, _, _, _, _, case = case_dependencies
     case.detected_at = datetime(2026, 12, 1, 8, tzinfo=timezone.utc)
+    case.version = 1
+    case.monitor_count = 0
     case.detection_evidence = [{
         "field_name": "last_logistics_event_at",
         "observed_value": "2026-11-28T20:00:00Z",

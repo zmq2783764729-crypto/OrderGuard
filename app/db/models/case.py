@@ -80,3 +80,5 @@ class AnomalyCase(TimestampMixin, Base):        #记录发生了什么异常，�
         DateTime(timezone=True),
         nullable=True,
     )
+    investigation_attempt_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    investigation_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

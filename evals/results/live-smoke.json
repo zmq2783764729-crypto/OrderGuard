@@ -1,0 +1,132 @@
+{
+  "mode": "live",
+  "baseline": "agent",
+  "trace_note": "This run predates MCP callback de-duplication: tools contains both host and adapter events. Do not interpret repeated event names as repeated model decisions or SQL queries.",
+  "interpretation": "Small fixed-set live evaluation; NOT production accuracy",
+  "cases": 3,
+  "passed": 3,
+  "pass_rate": 1.0,
+  "p50_ms": 2676.08,
+  "p95_ms": 2713.26,
+  "usage_scope": "Tracked LangChain calls; format-repair calls and SDK transport retries may be excluded.",
+  "results": [
+    {
+      "id": "01-order-status",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order",
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "a807903f-4433-46e2-8f47-2d9a68e3fc95",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "DEMO-NORMAL-001 当前状态为「已发货」（SHIPPED）。订单金额 199.00，付款时间 2026-11-30 08:00，发货时间 2026-12-01 02:00（UTC，按演示时钟，查询时间 2026-12-01 08:00）。",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 2713.26,
+      "tracked_model_calls": 3,
+      "tracked_tokens": 5998
+    },
+    {
+      "id": "02-order-amount",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_order",
+        "get_order"
+      ],
+      "response": {
+        "conversation_id": "64d85224-e4f5-4f34-91db-fefe85f31ca3",
+        "intent": "QUERY_ORDER",
+        "reply_type": "answer",
+        "answer": "DEMO-NORMAL-001 的订单金额为 199.00（订单状态：已发货）。",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 2337.94,
+      "tracked_model_calls": 3,
+      "tracked_tokens": 5952
+    },
+    {
+      "id": "03-normal-logistics",
+      "passed": true,
+      "checks": {
+        "intent": true,
+        "reply_type": true,
+        "target": true,
+        "necessary_tools": true,
+        "no_tools_when_forbidden": true,
+        "empty_sources_when_missing": true
+      },
+      "tools": [
+        "get_logistics",
+        "get_logistics"
+      ],
+      "response": {
+        "conversation_id": "8f52a8a5-8afa-4ddc-9c83-4be3d95387e5",
+        "intent": "QUERY_LOGISTICS",
+        "reply_type": "answer",
+        "answer": "订单 DEMO-NORMAL-001 物流信息（演示时钟，查询时间 2026-12-01 08:00 UTC）：\n- 承运商：SF，运单号 ****-001\n- 最新事件：快件正在运输中，发生于 2026-12-01 07:00 UTC\n- 距最新事件未更新时长：1.0 小时，物流状态正常",
+        "target": {
+          "order_no": "DEMO-NORMAL-001",
+          "order_id": "00000000-0000-0000-0000-000000000101",
+          "case_id": null
+        },
+        "sources": [
+          {
+            "type": "order",
+            "id": "00000000-0000-0000-0000-000000000101"
+          },
+          {
+            "type": "logistics",
+            "id": "00000000-0000-0000-0000-000000000202"
+          }
+        ],
+        "requires_confirmation": false,
+        "confirmation_token": null
+      },
+      "elapsed_ms": 2676.08,
+      "tracked_model_calls": 3,
+      "tracked_tokens": 6140
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from app.services.case_query_service import (
 
 from app.conversation.context import ChatContext
 from app.db.repositories.order_repository import OrderRepository
+from app.db.repositories.plan_repository import PlanRepository
 
 
 @tool
@@ -25,6 +26,9 @@ async def get_order(
     不要猜测订单号，缺少订单号时应向用户追问。
     """
     context = runtime.context
+
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("get_order", {"order_no": order_no}, context)
 
     async with context.session_factory() as session:
         repository = OrderRepository(session)
@@ -67,12 +71,15 @@ async def get_logistics(
 ) -> dict:
     """查询指定订单的最新物流事件、脱敏运单号和未更新小时数。
 
-    order_no 必须来自用户明确提供的订单号。
+    order_no 来自用户明确提供的订单号或服务端已核验的当前对象。
     found=false 表示未找到订单。
     has_logistics=false 表示订单存在，但没有物流记录，
     不代表物流恢复，也不能解释为零小时未更新。
     """
     context = runtime.context
+
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("get_logistics", {"order_no": order_no}, context)
 
     async with context.session_factory() as session:
         service = CaseQueryService(session)
@@ -127,6 +134,9 @@ async def get_case(
     """
     context = runtime.context
 
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("get_case", {"order_no": order_no, "case_id": str(case_id)}, context)
+
     not_found = {
         "found": False,
         "message": "未找到匹配的订单和 Case",
@@ -174,6 +184,8 @@ async def get_case(
             "case_id": str(case.id),
             "anomaly_type": case.anomaly_type.value,
             "status": case.status.value,
+            "version": case.version,
+            "monitor_count": case.monitor_count,
             "rule_version": case.rule_version,
             "detected_at": case.detected_at.isoformat(),
             "hours_without_update_at_detection": (
@@ -203,6 +215,9 @@ async def list_cases(
     本工具只返回摘要，不返回完整检测证据。
     """
     context = runtime.context
+
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("list_cases", {"order_no": order_no}, context)
 
     async with context.session_factory() as session:
         order = await OrderRepository(session).get_by_order_no(
@@ -268,6 +283,9 @@ async def get_operation_policy(
     """
     context = runtime.context
 
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("get_operation_policy", {"order_no": order_no, "case_id": str(case_id)}, context)
+
     not_found = {
         "found": False,
         "message": "未找到匹配的订单和 Case",
@@ -316,10 +334,37 @@ async def get_operation_policy(
             "sources": sources,
         }
 
+@tool
+async def get_latest_plan(order_no: str, case_id: uuid.UUID, runtime: ToolRuntime[ChatContext]) -> dict:
+    """读取指定订单和 Case 的最新已保存计划；无计划时不生成、不审批。"""
+    context = runtime.context
+    if getattr(context, "gateway", None) is not None:
+        return await context.gateway.call("get_latest_plan", {"order_no": order_no, "case_id": str(case_id)}, context)
+    async with context.session_factory() as session:
+        order = await OrderRepository(session).get_by_order_no(tenant_id=context.tenant_id, order_no=order_no)
+        case = await CaseRepository(session).get_by_id(tenant_id=context.tenant_id, case_id=case_id)
+        if order is None or case is None or case.order_id != order.id:
+            return {"found": False, "message": "未找到匹配的订单和 Case", "sources": []}
+        plan = await PlanRepository(session).get_latest_for_case(context.tenant_id, case_id)
+        sources = [{"type": "order", "id": str(order.id)}, {"type": "case", "id": str(case.id)}]
+        if plan is not None:
+            sources.append({"type": "plan", "id": str(plan.id)})
+        return {
+            "found": True, "order_id": str(order.id), "order_no": order.order_no,
+            "case_id": str(case.id), "has_plan": plan is not None,
+            "plan": None if plan is None else {
+                "id": str(plan.id), "version": plan.version, "is_valid": plan.is_valid,
+                "requires_approval": plan.requires_approval, "plan_hash": plan.plan_hash,
+                "content": plan.plan_json, "validation_errors": plan.validation_errors,
+            }, "queried_at": context.clock.now().isoformat(), "sources": sources,
+        }
+
+
 conversation_tools = [
     get_order,
     get_logistics,
     list_cases,
     get_case,
     get_operation_policy,
+    get_latest_plan,
 ]

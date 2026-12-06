@@ -44,18 +44,5 @@ async def main(message: str, *, trace: bool = True) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="OrderGuard 单轮对话演示",
-    )
-    parser.add_argument(
-        "message",
-        help="向助手提出的问题",
-    )
-    parser.add_argument(
-        "--no-trace",
-        action="store_true",
-        help="关闭写入 stderr 的工具调用轨迹",
-    )
-    args = parser.parse_args()
-
-    asyncio.run(main(args.message, trace=not args.no_trace))
+    from app.runtime import cli
+    cli()

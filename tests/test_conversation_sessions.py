@@ -122,6 +122,9 @@ async def test_create_read_and_two_turns_reach_same_checkpoint(setup):
     assert "再查 TEST-ORDER 金额" in second.answer
     state = await service.read_state(conversation_id, context)
     messages = state["messages"]
+    assert state["active_order_id"] == str(first.target.order_id)
+    assert state["active_order_no"] == "TEST-ORDER"
+    assert state["active_case_id"] is None
     assert len([message for message in messages if isinstance(message, HumanMessage)]) == 2
     assert len([message for message in messages if isinstance(message, ToolMessage) and message.name == "get_order"]) == 2
     assert messages[-1].content == second.answer
@@ -172,6 +175,7 @@ async def test_previous_turn_case_evidence_cannot_validate_new_answer(setup):
     conversation_id = await service.create_conversation(context)
     first = await service.send_message(conversation_id, "解释 TEST-ORDER", context)
     assert first.reply_type == "answer"
+    assert (await service.read_state(conversation_id, context))["active_case_id"] == model.case_id
     second = await service.send_message(conversation_id, "再解释 TEST-ORDER", context)
     assert second.reply_type == "error"
     assert second.sources == []
@@ -194,3 +198,19 @@ async def test_format_repaired_answer_is_saved_as_final_history(setup, monkeypat
     state = await service.read_state(conversation_id, context)
     assert state["messages"][-1].content == reply.answer
     formatter.ainvoke.assert_awaited_once()
+
+
+async def test_failed_explicit_switch_clears_previous_order_and_case(setup):
+    service, context, router, model, _ = setup
+    model.tool_name = "get_case"
+    router.recognize.return_value = IntentResult(intent="EXPLAIN_CASE", order_no="TEST-ORDER")
+    conversation_id = await service.create_conversation(context)
+    await service.send_message(conversation_id, "解释 TEST-ORDER", context)
+    assert (await service.read_state(conversation_id, context))["active_case_id"] == model.case_id
+    router.recognize.return_value = IntentResult(intent="EXPLAIN_CASE", order_no="MISSING-ORDER")
+    reply = await service.send_message(conversation_id, "解释 MISSING-ORDER", context)
+    assert reply.reply_type == "error"
+    state = await service.read_state(conversation_id, context)
+    assert state["active_order_id"] is None
+    assert state["active_order_no"] is None
+    assert state["active_case_id"] is None

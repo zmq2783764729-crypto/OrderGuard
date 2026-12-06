@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="OrderGuard 商家运营工作台，查询订单、追踪物流、解释异常。">
+  <title>OrderGuard · 运营助手</title>
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 5h11v12H3zM14 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h6"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4M8 15l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M14 9l2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 -1) scale(.9)"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M19 16a8 8 0 0 1-13 3l-2-2"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <button class="drawer-scrim" id="drawer-scrim" aria-label="关闭导航"></button>
+    <aside class="sidebar" id="sidebar" aria-label="会话导航">
+      <a class="brand" href="/" aria-label="OrderGuard 首页"><span class="brand-mark"><svg class="icon"><use href="#i-shield"/></svg></span><span>OrderGuard<small>商家运营工作台</small></span></a>
+      <button class="new-chat" id="new-chat"><svg class="icon"><use href="#i-plus"/></svg>新建会话<kbd>新</kbd></button>
+      <div class="nav-current"><svg class="icon"><use href="#i-spark"/></svg>运营助手<span>AI</span></div>
+      <div class="sidebar-section-label"><span>最近会话</span><span id="session-count">0</span></div>
+      <label class="session-search"><svg class="icon"><use href="#i-search"/></svg><input id="session-search" placeholder="搜索会话" aria-label="搜索会话" autocomplete="off"></label>
+      <nav class="session-list" id="session-list" aria-label="最近会话列表"><p class="sidebar-empty">正在读取会话…</p></nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-action" id="restore-chat"><svg class="icon"><use href="#i-refresh"/></svg>恢复已有会话</button>
+        <button class="sidebar-action" id="preferences-button"><svg class="icon"><use href="#i-settings"/></svg>回答偏好<span id="preference-label">默认</span></button>
+        <div class="account"><span class="avatar">运</span><div><strong>演示运营员</strong><small>本地演示工作区</small></div><svg class="icon"><use href="#i-shield"/></svg></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><button class="icon-button mobile-menu" id="menu-button" aria-label="打开会话导航"><svg class="icon"><use href="#i-menu"/></svg></button><span class="breadcrumb-parent">运营工作台</span><span class="breadcrumb-slash">/</span><strong>智能助手</strong></div>
+        <div class="topbar-actions"><span class="environment">演示环境</span><button id="connection" class="connection" title="检查服务连接"><span class="status-dot"></span><span id="connection-label">连接中</span></button><a class="icon-button docs-link" href="/docs" target="_blank" rel="noopener" aria-label="打开接口文档" title="接口文档"><svg class="icon"><use href="#i-file"/></svg></a></div>
+      </header>
+
+      <div class="content-grid">
+        <main class="conversation" id="conversation">
+          <header class="conversation-header"><div><span class="eyebrow">YOUR OPERATIONS COPILOT</span><h1>运营助手<span class="assistant-badge">Agent</span></h1></div><div class="conversation-actions"><button class="icon-button" id="copy-conversation" aria-label="复制会话编号" title="复制会话编号" disabled><svg class="icon"><use href="#i-link"/></svg></button><button class="icon-button" id="delete-conversation" aria-label="删除当前会话" title="删除当前会话" disabled><svg class="icon"><use href="#i-trash"/></svg></button><button class="icon-button context-toggle" id="context-button" aria-label="打开订单上下文"><svg class="icon"><use href="#i-panel"/></svg></button></div></header>
+          <div class="request-error" id="request-error" hidden role="alert"><svg class="icon"><use href="#i-info"/></svg><span></span><button class="icon-button" id="dismiss-error" aria-label="关闭错误提示"><svg class="icon"><use href="#i-close"/></svg></button></div>
+
+          <div class="chat-scroll" id="chat-scroll">
+            <section class="welcome" id="welcome">
+              <div class="hero-mark"><svg class="icon"><use href="#i-shield"/></svg><span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span></div>
+              <p class="welcome-kicker">业务问题，交给你的运营搭档</p>
+              <h2>把订单问题，<span>说清楚。</span></h2>
+              <p class="welcome-description">查订单、追物流、解释异常。<br>每一步都有依据，下一句接着聊。</p>
+              <div class="quick-actions">
+                <button class="quick-card" data-prompt="查一下 DEMO-NORMAL-001 的订单状态"><span class="quick-icon blue"><svg class="icon"><use href="#i-box"/></svg></span><strong>订单现在怎么样？</strong><small>查询状态、金额和发货信息</small><span class="quick-card-label">订单查询</span></button>
+                <button class="quick-card" data-prompt="查一下 DEMO-STALLED-001 的最新物流"><span class="quick-icon green"><svg class="icon"><use href="#i-truck"/></svg></span><strong>物流更新到哪了？</strong><small>追踪最新节点与未更新时长</small><span class="quick-card-label">物流追踪</span></button>
+                <button class="quick-card" data-prompt="解释 DEMO-STALLED-001 为什么被判定异常"><span class="quick-icon amber"><svg class="icon"><use href="#i-search"/></svg></span><strong>为什么被判异常？</strong><small>查看检测证据和规则依据</small><span class="quick-card-label">异常解释</span></button>
+                <button class="quick-card" data-prompt="查看 DEMO-STALLED-001 的已有处理计划"><span class="quick-icon purple"><svg class="icon"><use href="#i-file"/></svg></span><strong>有哪些处理建议？</strong><small>读取已保存的处置计划</small><span class="quick-card-label">处理建议</span></button>
+              </div>
+              <div class="sample-orders"><span>试试演示订单</span><button data-order="DEMO-NORMAL-001">DEMO-NORMAL-001</button><button data-order="DEMO-STALLED-001">DEMO-STALLED-001</button></div>
+            </section>
+            <div class="summary-notice" id="summary-notice" hidden><svg class="icon"><use href="#i-clock"/></svg><span>较早的对话已整理为摘要，当前订单仍可继续追问。</span></div>
+            <section class="messages" id="messages" aria-label="对话记录" aria-live="polite" aria-relevant="additions"></section>
+            <div class="thinking" id="thinking" hidden><span class="assistant-avatar"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong id="thinking-label">正在处理你的问题</strong><span class="loading-dots"><i></i><i></i><i></i></span></div></div>
+          </div>
+
+          <div class="composer-area">
+            <div class="follow-ups" id="follow-ups" hidden><button data-follow="它的物流呢">追问物流</button><button data-follow="为什么被判异常">解释异常</button><button data-follow="帮我生成处理建议">生成处理建议</button></div>
+            <form class="composer" id="message-form"><label class="sr-only" for="message-input">向运营助手提问</label><textarea id="message-input" rows="2" maxlength="2000" placeholder="输入订单号和问题，或接着问“它的物流呢”…"></textarea><div class="composer-toolbar"><span class="composer-context" id="composer-context"><svg class="icon"><use href="#i-chat"/></svg><span>开始一段新的业务对话</span></span><div><span id="character-count" class="character-count">0 / 2000</span><button class="send-button" id="send-button" type="submit" disabled><svg class="icon"><use href="#i-spark"/></svg><span>发送</span></button></div></div></form>
+            <div class="composer-caption"><span>回答基于业务查询结果，生成建议需单独确认</span><span class="keyboard-hint">Enter 发送 · Shift + Enter 换行</span></div>
+          </div>
+        </main>
+
+        <aside class="context-panel" id="context-panel" aria-label="当前对象和证据">
+          <div class="context-heading"><h2>业务上下文</h2><button class="icon-button context-close" id="close-context" aria-label="关闭业务上下文"><svg class="icon"><use href="#i-close"/></svg></button><span class="context-heading-label">当前会话</span></div>
+          <section class="context-section"><div class="section-heading"><h3>当前对象</h3><svg class="icon"><use href="#i-box"/></svg></div><div class="order-context" id="order-context"><div class="context-empty-icon"><svg class="icon"><use href="#i-box"/></svg></div><strong>还没有选择订单</strong><p>提供订单号后，这里会显示<br>当前会话关联的业务对象。</p></div></section>
+          <section class="context-section"><div class="section-heading"><h3>本轮查询</h3><span class="count-badge" id="activity-count">0</span></div><div id="activity-list" class="activity-list"><p class="muted-empty">查询发生后，在这里查看执行记录。</p></div><p id="request-duration" class="request-duration" hidden></p></section>
+          <section class="context-section evidence-section"><div class="section-heading"><h3>证据来源</h3><span class="count-badge" id="source-count">0</span></div><div id="source-list" class="source-list"><div class="sources-empty"><svg class="icon"><use href="#i-file"/></svg><p>让每个结论都有出处</p><small>回答引用的订单、物流和 Case<br>将在这里列出。</small></div></div></section>
+          <div class="context-footer"><svg class="icon"><use href="#i-clock"/></svg><div><strong id="clock-label">业务查询时间</strong><span id="clock-value">等待服务连接</span></div></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="preferences-dialog" class="modal"><form method="dialog"><div class="modal-heading"><span class="modal-icon"><svg class="icon"><use href="#i-settings"/></svg></span><button class="icon-button" value="cancel" aria-label="关闭偏好设置"><svg class="icon"><use href="#i-close"/></svg></button></div><h2>让回答更合你的习惯</h2><p>表达偏好会保留到新的会话中，可随时修改或清除。</p><div class="style-options"><label><input type="radio" name="response-style" value="default" checked><span><strong>默认风格</strong><small>清除已保存的偏好，使用默认表达</small></span></label><label><input type="radio" name="response-style" value="concise"><span><strong>简洁回答</strong><small>先说结论，保留必要依据</small></span></label><label><input type="radio" name="response-style" value="detailed"><span><strong>详细说明</strong><small>展开业务事实与判断依据</small></span></label></div><div class="modal-actions"><button class="button secondary" value="cancel">取消</button><button class="button primary" type="button" id="save-preferences">保存偏好</button></div></form></dialog>
+  <dialog id="restore-dialog" class="modal"><form id="restore-form"><div class="modal-heading"><span class="modal-icon"><svg class="icon"><use href="#i-refresh"/></svg></span><button type="button" class="icon-button" data-close="restore-dialog" aria-label="关闭恢复会话"><svg class="icon"><use href="#i-close"/></svg></button></div><h2>继续之前的对话</h2><p>粘贴命令行或其他浏览器中的会话编号，恢复当前对象和保留的对话。</p><label class="field-label" for="restore-id">会话编号</label><input class="text-input" id="restore-id" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required autocomplete="off"><p class="field-error" id="restore-error" role="alert"></p><div class="modal-actions"><button type="button" class="button secondary" data-close="restore-dialog">取消</button><button class="button primary" type="submit">恢复会话</button></div></form></dialog>
+  <dialog id="delete-dialog" class="modal"><div class="modal-heading"><span class="modal-icon danger"><svg class="icon"><use href="#i-trash"/></svg></span><button class="icon-button" data-close="delete-dialog" aria-label="取消删除"><svg class="icon"><use href="#i-close"/></svg></button></div><h2>删除这段会话？</h2><p>会话记录和会话记忆将被清除。业务订单、Case 和已保存的处理计划会保留。</p><div class="modal-actions"><button class="button secondary" data-close="delete-dialog">取消</button><button class="button destructive" id="confirm-delete">删除会话</button></div></dialog>
+  <dialog id="investigation-dialog" class="modal"><div class="modal-heading"><span class="modal-icon"><svg class="icon"><use href="#i-file"/></svg></span><button class="icon-button" data-close="investigation-dialog" aria-label="取消调查确认"><svg class="icon"><use href="#i-close"/></svg></button></div><h2>确认生成处理建议</h2><p>将为下方对象调查并保存新的处置计划。保存后仍按业务规则审批，不会直接发送通知或执行动作。</p><div id="investigation-target" class="confirmation-target"></div><div class="modal-actions"><button class="button secondary" data-close="investigation-dialog">暂不生成</button><button class="button primary" id="confirm-investigation">确认并生成</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><div class="noscript">请启用 JavaScript 以使用运营助手。</div></noscript>
+</body>
+</html>

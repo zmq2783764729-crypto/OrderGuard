@@ -1,4 +1,5 @@
 import asyncio
+import argparse
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID
@@ -184,12 +185,27 @@ async def seed_demo_data() -> None:
     )
 
 
-async def main() -> None:
+async def main(*, detect: bool = False) -> None:
     try:
         await seed_demo_data()
+        if detect:
+            from app.core.clock import FixedClock
+            from app.domain.rules import AnomalyRuleEngine
+            from app.services.detection_service import DetectionService
+            settings = get_settings()
+            async with AsyncSessionFactory() as session:
+                orders = list(await session.scalars(select(Order.id).where(
+                    Order.tenant_id == DEMO_TENANT_ID, Order.demo_scenario.is_not(None),
+                )))
+                for order_id in orders:
+                    cases = await DetectionService(session, AnomalyRuleEngine(settings.logistics_stalled_hours), FixedClock(DEMO_NOW)).scan_order(DEMO_TENANT_ID, order_id)
+                    for case in cases:
+                        print("检测 Case：", case.id, case.status.value)
     finally:
         await engine.dispose()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="准备演示订单，可选运行确定性异常检测")
+    parser.add_argument("--detect", action="store_true")
+    asyncio.run(main(detect=parser.parse_args().detect))

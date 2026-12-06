@@ -1,5 +1,11 @@
 import asyncio
 import uuid
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,8 +20,35 @@ class ConversationNotFound(LookupError):
 
 
 class ConversationService:
-    def __init__(self):
+    def __init__(self, *, confirmation_secret: str | None = None):
         self._locks: dict[uuid.UUID, asyncio.Lock] = {}
+        self._confirmation_secret = (confirmation_secret or secrets.token_hex(32)).encode()
+
+    def issue_confirmation(self, context, conversation_id, case_id, version):
+        payload = json.dumps({
+            "tenant": str(context.tenant_id), "actor": context.actor_id,
+            "conversation": str(conversation_id), "case": str(case_id),
+            "version": version, "expires": int(time.time()) + 300,
+        }, sort_keys=True).encode()
+        body = base64.urlsafe_b64encode(payload).decode().rstrip("=")
+        signature = hmac.new(self._confirmation_secret, body.encode(), hashlib.sha256).hexdigest()
+        return body + "." + signature
+
+    def verify_confirmation(self, token, context, conversation_id, case_id):
+        try:
+            body, signature = token.split(".")
+            expected = hmac.new(self._confirmation_secret, body.encode(), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(expected, signature):
+                raise ValueError()
+            payload = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+            if any(payload.get(key) != value for key, value in {
+                "tenant": str(context.tenant_id), "actor": context.actor_id,
+                "conversation": str(conversation_id), "case": str(case_id),
+            }.items()) or payload["expires"] < time.time():
+                raise ValueError()
+            return int(payload["version"])
+        except (ValueError, KeyError, TypeError) as exc:
+            raise ValueError("确认凭据无效或过期，请重新提出调查请求") from exc
 
     async def create(
         self,
@@ -29,7 +62,7 @@ class ConversationService:
                 actor_id=context.actor_id,
             )
 
-            conversation_id = conversation.id
+            conversation_id = uuid.UUID(str(conversation.id))
             await session.commit()
             return conversation_id
 
