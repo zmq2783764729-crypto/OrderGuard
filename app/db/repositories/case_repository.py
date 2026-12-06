@@ -24,15 +24,21 @@ class CaseRepository:
         return await self.session.scalar(statement)
 
     async def list_cases(
-        self,
-        tenant_id: uuid.UUID,
-        status: CaseStatus | None = None,
-        limit: int = 50,
-        offset: int = 0,
+            self,
+            tenant_id: uuid.UUID,
+            status: CaseStatus | None = None,
+            limit: int = 50,
+            offset: int = 0,
+            order_id: uuid.UUID | None = None,
     ) -> list[AnomalyCase]:
         statement = select(AnomalyCase).where(
             AnomalyCase.tenant_id == tenant_id,
         )
+
+        if order_id is not None:
+            statement = statement.where(
+                AnomalyCase.order_id == order_id,
+            )
 
         if status is not None:
             statement = statement.where(

@@ -1,7 +1,7 @@
 import uuid
 
 from datetime import datetime
-
+from app.db.repositories.order_repository import OrderRepository
 from app.db.models.logistics import LogisticsEvent
 
 from sqlalchemy import select
@@ -47,11 +47,53 @@ class CaseQueryService:
             case_id=case_id,
         )
 
+        return await self._get_latest_logistics(
+            tenant_id=tenant_id,
+            order_id=order.id,
+            now=now,
+        )
+
+    async def get_logistics_by_order_no(
+        self,
+        tenant_id: uuid.UUID,
+        order_no: str,
+        now: datetime,
+    ) -> dict:
+        order = await OrderRepository(
+            self.session
+        ).get_by_order_no(
+            tenant_id=tenant_id,
+            order_no=order_no,
+        )
+
+        if order is None:
+            raise CaseQueryError("订单不存在")
+
+        logistics = await self._get_latest_logistics(
+            tenant_id=tenant_id,
+            order_id=order.id,
+            now=now,
+        )
+
+        return {
+            **logistics,
+            "order_id": str(order.id),
+            "order_no": order.order_no,
+            "queried_at": now.isoformat(),
+        }
+
+    async def _get_latest_logistics(
+        self,
+        tenant_id: uuid.UUID,
+        order_id: uuid.UUID,
+        now: datetime,
+    ) -> dict:
+
         event = await self.session.scalar(
             select(LogisticsEvent)
             .where(
                 LogisticsEvent.tenant_id == tenant_id,
-                LogisticsEvent.order_id == order.id,
+                LogisticsEvent.order_id == order_id,
             )
             .order_by(
                 LogisticsEvent.event_at.desc(),

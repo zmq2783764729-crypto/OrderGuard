@@ -14,6 +14,21 @@ class PlanRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def get_latest_for_case(
+        self,
+        tenant_id: uuid.UUID,
+        case_id: uuid.UUID,
+    ) -> ActionPlanVersion | None:
+        return await self.session.scalar(
+            select(ActionPlanVersion)
+            .where(
+                ActionPlanVersion.tenant_id == tenant_id,
+                ActionPlanVersion.case_id == case_id,
+            )
+            .order_by(ActionPlanVersion.version.desc())
+            .limit(1)
+        )
+    
     async def save_version(
         self,
         tenant_id: uuid.UUID,
